@@ -19,10 +19,11 @@ import java.util.Set;
  * The first query selects metaclass A as A' and retains all contained children b of type B as children b of whatever
  * type B is transformed to.
  * Additionally, all links c to objects of type C are retained as links x.
- * The second query selects metaclass B as B' and the third query selects metaclasss C as C'.
+ * The second query selects metaclass B as B' and the third query selects metaclass C as C'.
  * Due to the containments and links, these queries are interdependent.
  * <h2>Resolve interdependent queries</h2>
- * To resolve any dependencies, we can use the `resolveQueries()` function. This creates the following resolved view:
+ * To resolve any dependencies, we can use `new TranspilerQueryResolver().resolveView(view)` (module `transpiler`).
+ * This creates the following resolved view:
  * <pre>
  * {
  *     σ(A => A') Λ(A-[c]->C => A'-[x]->C'),
@@ -38,9 +39,8 @@ import java.util.Set;
  * is
  * reflected by the resolved containment operator Κ, which moves to the query dealing with the contained element.
  * <h2>Transform to Triple Grammar</h2>
- * Finally, the resolve view needs to be transformed to a triple grammar. Both resolving and transforming to a triple
- * grammar
- * is done with the `toGrammar(name)` method. The view above would be transformed to triple grammar similar to this:
+ * Finally, the resolved view needs to be transformed to a triple grammar with its `toGrammar(name)` method.
+ * The view above would be transformed to triple grammar similar to this:
  * <pre>
  * tripleGrammar {
  *     ...
@@ -114,10 +114,10 @@ import java.util.Set;
  * <pre>
  * var view = new View();
  * view.addQuery(...);
+ * // resolve the interdependent queries:
+ * var resolved = new TranspilerQueryResolver().resolveView(view);
  * // get triple grammar:
- * var grammar = view.toGrammar("MyGrammar");
- * // or, if we want to use postprocess the resolved queries:
- * var queries = view.resolveQueries();
+ * var grammar = resolved.toGrammar("MyGrammar");
  * </pre>
  */
 public record View(List<Query> queries) {

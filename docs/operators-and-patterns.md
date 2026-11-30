@@ -2,6 +2,12 @@
 
 This project is a prototype implementation for transforming relational operators into TGGs.
 
+A NeoJoin query reaches these operators through `ViewExtractor.viewFromAQR(aqr, strategy)`.
+Each class of the query's view (except the root class) becomes one query of operators.
+The `from` class is the source of the selection `σ`, each `join ... using a` adds an inner join `⨝(a)` to it, and the view class is its target.
+Copied attributes become simple projections `π`, and calculated references become reference operators `λ`, which the `expression-parser` of NeoJoin parses from the reference expression.
+Features that have no operator are rejected or ignored, see the section "Limitations" of the [readme](../readme.md).
+
 ## Theoretical introduction
 
 We analyse the following SQL queries:
@@ -37,7 +43,7 @@ we can write these queries with these conceptual three parts:
 σ(Line) φ(name.startsWith("S")) π(name) π(color)
 ```
 We select all Stations that can be joined with Stops and project their id to name in the first query.
-For the second query, we select all Lines that nave a name that starts with "S" and project their name and color.
+For the second query, we select all Lines that have a name that starts with "S" and project their name and color.
 
 Relational algebra is concerned with relations (or tables) and links between them. In modeling, we are more concerned 
 with objects and their relations. So how can we apply this relational queries to an object structure? Instead of tables
@@ -55,7 +61,7 @@ those classes a name. Therefore, we specify the projected class explicitly (in S
 ```
 
 While records in tables only have attributes, objects can have references to other objects too (in RDBS, foreign keys 
-can be used to emulate references). Modeling theory makes a distinction between referenced objets and contained objects.
+can be used to emulate references). Modeling theory makes a distinction between referenced objects and contained objects.
 The former can exist on their own, while the latter require the existence of the containing object. We found that this
 distinct behavior has direct practical consequences in objects transformations with TGGs. Therefore, we use different
 operators for references (λ) and containments (κ). While technically these are projections as well, keep them separated from 
@@ -91,7 +97,7 @@ This collects all Platforms that are connected to a Line through a Station and p
 If we have, for example, two stations on our line, each with two platforms, we would project them to a list of four 
 platforms on our projected line. Note that we did not need to select the Stations in a separate query.
 
-Why did we need to specify `Line` in the reference operator? If we have selected multiple classes, e.g. with a join,
+Why did we need to specify `Line` in the reference operator? If we have selected multiple classes, for example with a join,
 we need to know which of these classes have this reference:
 ```
 σ(Line ⨝(color) Color => Line) λ(Line-[stations]->Station => Line-[stations]->?)
@@ -115,7 +121,7 @@ major types of relations: explicit references between objects, and implicit rela
 is expressed through the reference operator `-[ref]->`, whereas the latter is expressed as a join `⨝(pred)` with a 
 predicate `pred`. Related objects may be transformed together. In that case, they form a strongly connected object pattern,
 which we express with the `Pattern` class. A pattern consists of at least one object. Patterns always form a linear chain.
-E.g. it is not possible to have a strongly connected pattern where one object references two other objects. We imagine
+For example, it is not possible to have a strongly connected pattern where one object references two other objects. We imagine
 patterns as reference/join chains that grow from top to bottom. Therefore, the first object in a pattern is the top object
 and the last object is the bottom object. For example, in the pattern `A-[b]->B ⨝(id) C`, A is the top object and C is
 the bottom object. We will need these two objects later. Due to the linearity, we will always have one top and one bottom 
@@ -125,3 +131,4 @@ We can build patterns easily with a builder/fluent interface:
 ```java
 var pattern = Pattern.from(fqn("A")).ref(fqn("B"), "b").join(fqn("C"), "id");
 ```
+In the snippet, `fqn("A")` stands for `new FQN("A")`, the (fully qualified) name of a class; there is no such helper method.
