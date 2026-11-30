@@ -12,23 +12,49 @@ The backend builds on the abstract query representation (`model`) and the refere
 The language frontend of NeoJoin is only used in the tests of the driver.
 Other repositories of the project are listed under the [neojoin topic](https://github.com/topics/neojoin) on GitHub.
 
+The backend is experimental. It is connected to NeoJoin only through its Java API, not through the NeoJoin CLI:
+`ViewExtractor.viewFromAQR(aqr, strategy)` (module `operators`) turns the abstract query representation (AQR) of a NeoJoin query into the operators of a view, and `API.generateProjectForView(...)` (module `driver`) generates the eMoflon::Neo project for it.
+For contributors, [Development](docs/development.md) describes the architecture, the build (including why the first build needs network access), and the conventions.
+
 ## Usage
 
 ### Requirements
 
-* JDK 21+
-* [Neo4j](https://neo4j.com/) *(for running the generated transformations)*
-* [eMoflon::Neo](https://github.com/eMoflon/emoflon-neo) installed in an Eclipse instance *(for running the generated transformations)*
+* JDK 21+ (for the transformation to TGGs)
+* [Neo4j](https://neo4j.com/) Desktop version 4.4.X (only for running the generated transformations, see "Running the Generated Model-View Transformations")
+* Eclipse with [eMoflon::Neo](https://emoflon.org/download/#emoflonneo) (only for running the generated transformations, see "Running the Generated Model-View Transformations")
 
 ### Transformation of Operators to Triple Graph Grammars
 
-1. Build view from operators directly: `var view = new View(); view.addQuery(...);`
-2. Resolve interdependent queries (see documentation in `Query`): `var queries = view.resolveQueries()`
-3. Get the TGG rules and constraints generated for a query: `var rules = query.getGeneratedRules(); var constraints = query.getGeneratedConstraints();`
-4. Build triple grammar from the TGG rules and constraints: `var grammar = new TripleGrammar(name, rules, constraints, sourceMetamodels, targetMetamodels);`
-5. Optional: generate eMoflon::Neo project: `new Scaffolding(...).create(...);`
+1. Build the view of a NeoJoin query: `var view = ViewExtractor.viewFromAQR(aqr, strategy);`, where `aqr` is the AQR of the query and `strategy` is a `PatternMatchingStrategy` that parses reference expressions (for example `ManualPatternMatchingStrategy`).
+   Alternatively, build the view from operators directly: `var view = new View(); view.addQuery(...);`
+2. Resolve interdependent queries (see the documentation in `View`): `var resolved = new TranspilerQueryResolver().resolveView(view);`
+3. Build the triple grammar with the TGG rules and constraints of all queries: `var grammar = resolved.toGrammar(name);`
+4. Write the grammar as eMSL file: `TripleGraphPrinter.print(grammar, file, nameResolver);`
+5. Optional: generate the eMoflon::Neo project: `new Scaffolding(location).create(project);`
 
-You can use the convenience function `API.generateProjectForView(...)` for steps 2 to 5.
+You can use the convenience function `API.generateProjectForView(project, view, location, nameResolver)` for steps 2 to 5.
+The `Project` describes the source and target meta-models and models of the generated project.
+`GenerateTripleGraphGrammarProjectTest` in the `driver` module shows the complete flow, starting from a NeoJoin query.
+
+### Limitations
+
+`ViewExtractor` rejects the following features of a NeoJoin query with an exception:
+
+| Feature                                                                         | Exception                                                                                    |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Abstract classes                                                                | `UnsupportedProjectionException`                                                             |
+| Classes with super classes (`from extends` and `join extends` are not detected) | `UnsupportedProjectionException`                                                             |
+| Calculated attributes                                                           | `UnsupportedProjectionException`                                                             |
+| Copied references                                                               | `UnsupportedProjectionException`                                                             |
+| Conditions on the source (`where`)                                              | `UnsupportedOperationException`                                                              |
+| Grouping (`group by`)                                                           | `UnsupportedOperationException`                                                              |
+| Reference expressions that the pattern matching strategy cannot parse           | `UnsupportedReferenceExpressionException` (checked, from the `expression-parser` of NeoJoin) |
+
+`ViewExtractor` ignores the following parts of a query without an error, so the generated transformation differs from the query:
+
+* Left joins (`left join`): the join is dropped and the joined class is not selected.
+* Join conditions other than `using` with equally named attributes (`join ... using a, b`): conditions given as expressions (`on ...`) are dropped, and `with` is ignored.
 
 ### Running the Generated Model-View Transformations
 
@@ -48,6 +74,7 @@ steps describe how to execute the forward and sync transformations with an initi
     - The `src/*.msl` files contain the generated TGG project and (meta)models
     - The `src/*Runner.java` files can be executed to sync the source and target models with Neo4j
     - For each source model, a `src/*ForwardRunner.java` is available to generate the target model and establish correspondences
+    - For each target model, a `src/*BackwardRunner.java` is available to generate the source model from it and establish correspondences
 2. Right-click the desired `src/*ForwardRunner.java` > `Run As` > `Java Application`
     - This will clear the Neo4j database and run the ForwardRunner for this model
 3. Run `match (source {enamespace: "YOUR_SOURCE_MODEL_NAME"}), (target {enamespace: "Target"}) return source, target` in the Neo4j Browser
@@ -59,33 +86,31 @@ steps describe how to execute the forward and sync transformations with an initi
 5. Right-click the desired `src/*SyncRunner.java` > `Run As` > `Java Application`
     - This will run the SyncRunner for this model
     - Afterward, the source and target should be consistent again
-6. Optional: Dump the models using the [script](/scripts/dump/readme.md)
+6. Optional: Dump the models using the [dump script](scripts/dump/readme.md)
     - Make sure the source and target model names are correctly configured
 
 ## Repository Structure
 
 ### Project
-| Directory    | Content                                                 |
-|--------------|---------------------------------------------------------|
-| docs         | Documentation of the operators and the TGG generation   |
-| scripts      | Helper scripts for the project                          |
-| scripts/dump | Script for exporting models from a Neo4j graph database |
+| Directory    | Content                                                                          |
+| ------------ | -------------------------------------------------------------------------------- |
+| docs         | Development documentation, documentation of the operators and the TGG generation |
+| scripts      | Helper scripts for the project                                                   |
+| scripts/dump | Script for exporting models from a Neo4j graph database                          |
 
 ### Modules
-| **Module**      | Description                                                                                 |
-|-----------------|---------------------------------------------------------------------------------------------|
-| **driver**      | Auxiliary logic for generating eMoflon::Neo Eclipse projects                                |
-| **operators**   | Primary operators for creating TGGs                                                         |
-| **transpiler**  | The core logic and operators for creating TGGs from operators                               |
-| **emsl-utils**  | Generation of eMSL (meta)models from EMF (meta)models                                       |
-| **emsl-parser** | Parser for eMSL (meta)models                                                                |
-| **p2wrappers**  | Maven wrapper for the eMoflon::Neo eMSL bundle, which is only available on a p2 update site |
+| **Module**      | Description                                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **operators**   | Operators of a view (`View`, `Query`, `Selection`, `Projection`, ...) and `ViewExtractor`, which creates them from the AQR of a NeoJoin query |
+| **transpiler**  | Resolves the operators of a view and transforms them into a triple grammar (`TripleGrammar`) and its eMSL text                                |
+| **driver**      | Generation of eMoflon::Neo Eclipse projects (`API`, `Scaffolding`)                                                                            |
+| **emsl-utils**  | Generation of eMSL (meta)models from EMF (meta)models, to create the input of a project; not part of the transformation pipeline              |
+| **emsl-parser** | Parser for eMSL (meta)models                                                                                                                  |
+| **p2wrappers**  | Maven wrapper for the eMoflon::Neo eMSL bundle, which is only available on a p2 update site                                                   |
 
 ## Build
 
-### Requirements
-
-* JDK 21+
+Requirements: JDK 21+.
 
 ### Maven Projects
 
@@ -94,8 +119,9 @@ steps describe how to execute the forward and sync transformations with an initi
 ```
 
 The build resolves the NeoJoin artifacts it depends on from the Maven Central snapshot repository, which the NeoJoin repository updates with every nightly build.
-This repository does not publish artifacts yet; GitHub Actions only builds and tests it.
+This repository does not publish artifacts; GitHub Actions only builds and tests it.
 We use [SonarQube](https://sonarcloud.io/project/overview?id=vitruv-tools_NeoJoin-TGG-Backend) to analyze our Maven projects.
+[Operators and Patterns](docs/operators-and-patterns.md) explains the operators and their transformation to TGGs.
 
 ### Code Style
 
