@@ -12,8 +12,6 @@ buildNumber.properties
 # https://maven.apache.org/wrapper/#usage-without-binary-jar
 .mvn/wrapper/maven-wrapper.jar
 
-.antlr-generator*.jar
-
 ### IntelliJ IDEA ###
 .idea/
 *.iws
