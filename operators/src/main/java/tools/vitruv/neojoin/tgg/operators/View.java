@@ -19,7 +19,7 @@ import java.util.Set;
  * The first query selects metaclass A as A' and retains all contained children b of type B as children b of whatever
  * type B is transformed to.
  * Additionally, all links c to objects of type C are retained as links x.
- * The second query selects metaclass B as B' and the third query selects metaclasss C as C'.
+ * The second query selects metaclass B as B' and the third query selects metaclass C as C'.
  * Due to the containments and links, these queries are interdependent.
  * <h2>Resolve interdependent queries</h2>
  * To resolve any dependencies, we can use `new TranspilerQueryResolver().resolveView(view)` (module `transpiler`).
