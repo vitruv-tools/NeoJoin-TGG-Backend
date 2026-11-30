@@ -29,6 +29,6 @@ node dump
 
 It queries the NeoCore meta-model to automatically identify attributes that are not specified by the meta-model.
 Those attributes use a `~` instead of a `.` before the attribute name in the eMSL model.
-It also checks the data type in the meta-model to identify enum values.
+It also checks the data type in the meta-model: values of `EString` attributes are quoted, other values (for example enum literals, numbers and booleans) are written unquoted.
 
 To dump synced models in the database, update the names in the call to `extractModels`.

@@ -6,7 +6,7 @@ A NeoJoin query reaches these operators through `ViewExtractor.viewFromAQR(aqr, 
 Each class of the query's view (except the root class) becomes one query of operators.
 The `from` class is the source of the selection `σ`, each `join ... using a` adds an inner join `⨝(a)` to it, and the view class is its target.
 Copied attributes become simple projections `π`, and calculated references become reference operators `λ`, which the `expression-parser` of NeoJoin parses from the reference expression.
-Features that have no operator are rejected, see the section "Limitations" of the [readme](../readme.md).
+Features that have no operator are rejected or ignored, see the section "Limitations" of the [readme](../readme.md).
 
 ## Theoretical introduction
 
@@ -131,4 +131,4 @@ We can build patterns easily with a builder/fluent interface:
 ```java
 var pattern = Pattern.from(fqn("A")).ref(fqn("B"), "b").join(fqn("C"), "id");
 ```
-Here, `fqn("A")` is shorthand for `new FQN("A")`, the (fully qualified) name of a class.
+In the snippet, `fqn("A")` stands for `new FQN("A")`, the (fully qualified) name of a class; there is no such helper method.

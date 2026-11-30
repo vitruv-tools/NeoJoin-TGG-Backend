@@ -46,8 +46,8 @@ Requirements: JDK 21 for all modules.
 
 * The first build needs network access: `p2wrappers/emsl` resolves the eMoflon::Neo eMSL bundle from a p2 update site (`https://emoflon.org/emoflon-neo-updatesite/snapshot`) with the plugin repository `artifactory.openntf.org` (`p2-layout-resolver`).
 * The build resolves the NeoJoin artifacts (`model`, `expression-parser`, and in the tests of `driver` also `common` and `frontend/language`) from the Maven Central snapshot repository, which the NeoJoin repository updates with every nightly build. CI passes `--update-snapshots` to get the latest snapshots.
-* When you run one module alone (`-pl <module>`), install the modules it depends on first (`./mvnw install -DskipTests`); otherwise their snapshot jars are not found.
-* The enforcer rule `requireUpperBoundDeps` (root `pom.xml`) fails the build when a dependency is resolved to a lower version than one that another dependency asks for (Maven picks the nearest version, not the highest). Manage the version in the root `pom.xml` and use the version that the `pom.xml` of NeoJoin manages for the same artifact.
+* When you run one module alone (`-pl <module>`), add `-am` (as above) so that Maven builds the modules it depends on from the working tree; otherwise it looks for their snapshot jars in the local and the remote repository.
+* The enforcer rule `requireUpperBoundDeps` (root `pom.xml`) fails the build when a dependency is resolved to a lower version than one that another dependency asks for (Maven picks the nearest version, not the highest). Manage the version in the root `pom.xml`. Where NeoJoin manages the same artifact, use its version, unless a dependency of this repository needs a higher one (as for `org.eclipse.osgi`).
 * This repository does not publish artifacts; the CI workflow only builds and tests it.
 
 ## Conventions

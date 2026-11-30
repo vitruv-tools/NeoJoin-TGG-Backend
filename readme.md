@@ -33,7 +33,7 @@ For contributors, [Development](docs/development.md) describes the architecture,
 4. Write the grammar as eMSL file: `TripleGraphPrinter.print(grammar, file, nameResolver);`
 5. Optional: generate the eMoflon::Neo project: `new Scaffolding(location).create(project);`
 
-You can use the convenience function `API.generateProjectForView(project, view, location, nameResolver)` for steps 2 to 5.
+You can use the convenience function `API.generateProjectForView(project, view, location, nameResolver)` for steps 2 to 5. It always generates the project (step 5 is not optional there) and writes the grammar to `src/Transform.msl` of the project.
 The `Project` describes the source and target meta-models and models of the generated project.
 `GenerateTripleGraphGrammarProjectTest` in the `driver` module shows the complete flow, starting from a NeoJoin query.
 
@@ -41,19 +41,21 @@ The `Project` describes the source and target meta-models and models of the gene
 
 `ViewExtractor` rejects the following features of a NeoJoin query with an exception:
 
-| Feature                                                                         | Exception                                                                                    |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Abstract classes                                                                | `UnsupportedProjectionException`                                                             |
-| Classes with super classes (`from extends` and `join extends` are not detected) | `UnsupportedProjectionException`                                                             |
-| Calculated attributes                                                           | `UnsupportedProjectionException`                                                             |
-| Copied references                                                               | `UnsupportedProjectionException`                                                             |
-| Conditions on the source (`where`)                                              | `UnsupportedOperationException`                                                              |
-| Grouping (`group by`)                                                           | `UnsupportedOperationException`                                                              |
-| Reference expressions that the pattern matching strategy cannot parse           | `UnsupportedReferenceExpressionException` (checked, from the `expression-parser` of NeoJoin) |
+| Feature                                                               | Exception                                                                                    |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Abstract classes                                                      | `UnsupportedProjectionException`                                                             |
+| Classes with super classes                                            | `UnsupportedProjectionException`                                                             |
+| Calculated attributes                                                 | `UnsupportedProjectionException`                                                             |
+| Copied references                                                     | `UnsupportedProjectionException`                                                             |
+| Conditions on the source (`where`)                                    | `UnsupportedOperationException`                                                              |
+| Grouping (`group by`)                                                 | `UnsupportedOperationException`                                                              |
+| Reference expressions that the pattern matching strategy cannot parse | `UnsupportedReferenceExpressionException` (checked, from the `expression-parser` of NeoJoin) |
 
 `ViewExtractor` ignores the following parts of a query without an error, so the generated transformation differs from the query:
 
 * Left joins (`left join`): the join is dropped and the joined class is not selected.
+* `from extends` and `join extends`: the sub classes are not included.
+* Feature options such as multiplicity and modifiers, and the expression of an explicit attribute copy (`a = b.x`): only the name of the source attribute is copied.
 * Join conditions other than `using` with equally named attributes (`join ... using a, b`): conditions given as expressions (`on ...`) are dropped, and `with` is ignored.
 
 ### Running the Generated Model-View Transformations
