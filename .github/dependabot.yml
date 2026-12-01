@@ -19,9 +19,8 @@ updates:
     prefix: "Maven"
     include: "scope"
   ignore:
-  - dependency-name: "org.eclipse.xtext:*" # has to match the version of the NeoJoin language module, which requires Java 17
-  - dependency-name: "org.antlr:antlr-runtime" # Xtext 2.42 requires the ANTLR runtime [3.2.0,3.2.1); its generated parsers use Token.EOF_TOKEN, which 3.5 removed
-  - dependency-name: "org.eclipse.platform:org.eclipse.core.resources" # newer versions need a newer Eclipse platform than Xtext 2.42 (equinox.common 3.19.0), which requireUpperBoundDeps rejects; revisit with the Xtext version
+  - dependency-name: "org.eclipse.xtext:*" # has to match the version of the NeoJoin language module
+  - dependency-name: "org.antlr:antlr-runtime" # Xtext requires the ANTLR runtime [3.2.0,3.2.1) (checked for 2.44); its generated parsers use Token.EOF_TOKEN, which 3.5 removed
   groups:
     ecore:
       patterns:

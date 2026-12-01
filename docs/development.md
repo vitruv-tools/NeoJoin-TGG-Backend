@@ -54,7 +54,7 @@ Requirements: JDK 21 for all modules.
 
 * **Formatting** (`.editorconfig`): 4-space indent (2 for YAML and `pom.xml`), UTF-8, final newline, no trailing whitespace. Multi-line argument lists and record components go one per line with the closing parenthesis on its own line.
 * **Checkstyle**: `checkstyle.xml` (the same file as in the other NeoJoin repositories: 4-space indent, line length 120, no wildcard imports; Javadoc is not required, only the format of existing Javadoc is checked). The check is optional for local builds (see the readme, "Code Style"); the CI job `Checkstyle` checks all modules and fails on violations.
-* **Modern Java**: prefer `record`s for data, `sealed interface` with records for sum types, `var` for locals, text blocks, streams, switch expressions and `instanceof` pattern matching. This repository requires Java 21; do not copy its code into the Java 17 modules of the NeoJoin repository.
+* **Modern Java**: prefer `record`s for data, `sealed interface` with records for sum types, `var` for locals, text blocks, streams, switch expressions and `instanceof` pattern matching. This repository requires Java 21.
 * **Javadoc** on public classes and non-trivial methods. Inline comments are short lowercase phrases.
 * **Errors**: queries with unsupported features are rejected with `UnsupportedProjectionException` (module `operators`) or `UnsupportedOperationException`; the readme lists them under "Limitations". Reference expressions that cannot be parsed throw `UnsupportedReferenceExpressionException` from the `expression-parser`. Checked exceptions and I/O problems are mostly wrapped in `RuntimeException`.
 * **Commits**: a short imperative subject. Dependabot uses the prefixes `Maven(deps):` and `GitHub Actions(deps):`.
@@ -72,17 +72,15 @@ Requirements: JDK 21 for all modules.
 Dependabot proposes Maven and GitHub Actions updates daily (`.github/dependabot.yml`).
 Dependabot does not propose ignored updates again, so whoever changes the update trigger revisits the rule.
 
-| Dependency                                                 | Pin                                                        | Reason                                                                                                                 | Update trigger                                                                            |
-| ---------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `org.eclipse.xtext:*` 2.42.0                               | ignored in `dependabot.yml`, managed in the root `pom.xml` | The version has to match the Xtext version of the NeoJoin language module, which is on the test classpath of `driver`. | NeoJoin changes its Xtext version.                                                        |
-| `org.antlr:antlr-runtime` 3.2                              | ignored in `dependabot.yml`, managed in the root `pom.xml` | Xtext 2.42 requires `org.antlr.runtime` in `[3.2.0,3.2.1)`; ANTLR 3.5 breaks the generated parsers.                    | Xtext and the eMSL bundle move to a newer ANTLR runtime. See the details below the table. |
-| `org.eclipse.platform:org.eclipse.core.resources` 3.19.100 | ignored in `dependabot.yml`, managed in the root `pom.xml` | Newer versions need a newer Eclipse platform than Xtext 2.42 brings.                                                   | NeoJoin changes its Xtext version.                                                        |
-| NeoJoin artifacts                                          | snapshot versions                                          | The build uses the snapshot versions of the NeoJoin repository; see "Build".                                           | None; `--update-snapshots` fetches the latest snapshot.                                   |
+| Dependency                    | Pin                                                        | Reason                                                                                                                 | Update trigger                                                                            |
+| ----------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `org.eclipse.xtext:*` 2.44.0  | ignored in `dependabot.yml`, managed in the root `pom.xml` | The version has to match the Xtext version of the NeoJoin language module, which is on the test classpath of `driver`. | NeoJoin changes its Xtext version.                                                        |
+| `org.antlr:antlr-runtime` 3.2 | ignored in `dependabot.yml`, managed in the root `pom.xml` | Xtext requires `org.antlr.runtime` in `[3.2.0,3.2.1)`; ANTLR 3.5 breaks the generated parsers.                         | Xtext and the eMSL bundle move to a newer ANTLR runtime. See the details below the table. |
+| NeoJoin artifacts             | snapshot versions                                          | The build uses the snapshot versions of the NeoJoin repository; see "Build".                                           | None; `--update-snapshots` fetches the latest snapshot.                                   |
 
 Details of the rows:
 
-* `org.antlr:antlr-runtime`: Xtext 2.42 requires `org.antlr.runtime` in `[3.2.0,3.2.1)`, and parsers generated by Xtext use `Token.EOF_TOKEN`, which ANTLR 3.5 removed (NeoJoin's language tests fail with 3.5.3: `NoSuchFieldError`). NeoJoin pins the same version. Do not merge a Dependabot update before the tests of `emsl-parser` and `driver` pass.
-* `org.eclipse.platform:org.eclipse.core.resources`: Newer versions need a newer Eclipse platform than Xtext 2.42 brings (`equinox.common` 3.19.0); `requireUpperBoundDeps` rejects the mix (3.24.100 needs `core.runtime` 3.35.0).
+* `org.antlr:antlr-runtime`: Xtext requires `org.antlr.runtime` in `[3.2.0,3.2.1)`, and parsers generated by Xtext use `Token.EOF_TOKEN`, which ANTLR 3.5 removed (NeoJoin's language tests fail with 3.5.3: `NoSuchFieldError`). NeoJoin pins the same version. Do not merge a Dependabot update before the tests of `emsl-parser` and `driver` pass.
 
 ## Issues and Pull Requests
 
