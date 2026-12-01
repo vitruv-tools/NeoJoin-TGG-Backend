@@ -6,7 +6,7 @@ import tools.vitruv.neojoin.tgg.operators.FQN;
 import tools.vitruv.neojoin.tgg.operators.Query;
 import tools.vitruv.neojoin.tgg.operators.View;
 import tools.vitruv.neojoin.tgg.transpiler.TranspilerQueryResolver;
-import tools.vitruv.neojoin.tgg.operators.projections.SimpleProjection;
+import tools.vitruv.neojoin.tgg.operators.Projection.SimpleProjection;
 import tools.vitruv.neojoin.tgg.operators.selection.Pattern;
 
 import java.util.List;

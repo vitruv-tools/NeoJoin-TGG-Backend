@@ -55,8 +55,8 @@ import java.util.Set;
  *      Pattern.from(fqn("A'"))
  * );
  * var query = new Query(selection);
- * query.project(new SimpleProjection(Pattern.from(fqn("B")), fqn("A'"), "name", "name"));
- * query.project(new SimpleProjection(Pattern.from(fqn("A")), fqn("A'"), "name", "othername"));
+ * query.project(new Projection.SimpleProjection(Pattern.from(fqn("B")), fqn("A'"), "name", "name"));
+ * query.project(new Projection.SimpleProjection(Pattern.from(fqn("A")), fqn("A'"), "name", "othername"));
  * </pre>
  * <h2>Transforming strongly connected elements together</h2>
  * Sometimes, we need to transform strongly connected elements as one element. In this case, we can use reference

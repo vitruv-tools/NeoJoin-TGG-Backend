@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class Join implements PatternLink {
+public final class Join implements PatternLink {
     private final FQN element;
     private final List<Tuple<String, String>> constrainedProperties;
 

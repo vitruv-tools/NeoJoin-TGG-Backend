@@ -4,7 +4,7 @@ import tools.vitruv.neojoin.tgg.operators.FQN;
 
 import java.util.Objects;
 
-public class From implements PatternLink {
+public final class From implements PatternLink {
     private final FQN element;
 
     public From(FQN element) {

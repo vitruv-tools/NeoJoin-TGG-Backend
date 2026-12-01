@@ -3,7 +3,7 @@ package tools.vitruv.neojoin.tgg.transpiler.operators.filters;
 import tools.vitruv.neojoin.tgg.operators.FQN;
 import tools.vitruv.neojoin.tgg.operators.LogicOperator;
 import tools.vitruv.neojoin.tgg.operators.expressions.ConstantExpression;
-import tools.vitruv.neojoin.tgg.operators.filters.ConstantFilter;
+import tools.vitruv.neojoin.tgg.operators.Filter.ConstantFilter;
 import tools.vitruv.neojoin.tgg.transpiler.operators.ResolvedFilter;
 import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.TripleRule;
 

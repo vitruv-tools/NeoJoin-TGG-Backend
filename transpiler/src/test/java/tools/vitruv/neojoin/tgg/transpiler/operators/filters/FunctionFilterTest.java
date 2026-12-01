@@ -2,7 +2,7 @@ package tools.vitruv.neojoin.tgg.transpiler.operators.filters;
 
 import org.junit.jupiter.api.Test;
 import tools.vitruv.neojoin.tgg.operators.FQN;
-import tools.vitruv.neojoin.tgg.operators.filters.FunctionFilter;
+import tools.vitruv.neojoin.tgg.operators.Filter.FunctionFilter;
 import tools.vitruv.neojoin.tgg.transpiler.TranspilerQueryResolver;
 import tools.vitruv.neojoin.tgg.operators.expressions.ConstantExpression;
 import tools.vitruv.neojoin.tgg.operators.Query;

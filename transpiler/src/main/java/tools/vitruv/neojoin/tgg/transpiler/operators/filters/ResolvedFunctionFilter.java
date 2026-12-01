@@ -4,7 +4,7 @@ import tools.vitruv.neojoin.tgg.operators.FunctionInvocation;
 import tools.vitruv.neojoin.tgg.operators.LogicOperator;
 import tools.vitruv.neojoin.tgg.operators.expressions.ConstantExpression;
 import tools.vitruv.neojoin.tgg.operators.expressions.ValueExpression;
-import tools.vitruv.neojoin.tgg.operators.filters.FunctionFilter;
+import tools.vitruv.neojoin.tgg.operators.Filter.FunctionFilter;
 import tools.vitruv.neojoin.tgg.transpiler.operators.ResolvedFilter;
 import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.TripleRule;
 import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.constraint.ArbitraryAttributeConstraint;

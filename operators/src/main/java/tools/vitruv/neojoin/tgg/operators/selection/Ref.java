@@ -4,7 +4,7 @@ import tools.vitruv.neojoin.tgg.operators.FQN;
 
 import java.util.Objects;
 
-public class Ref implements PatternLink {
+public final class Ref implements PatternLink {
     private final FQN element;
     private final String reference;
 
