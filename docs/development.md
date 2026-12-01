@@ -31,13 +31,13 @@ Details of the rows:
 ### Pipeline internals
 
 Text output (eMSL and the project files) is generated with [jte](https://jte.gg/) templates.
-The templates and the constraint solver sources are loaded as resources by paths that are strings in the code: `tools/vitruv/neojoin/tgg/transpiler/templates` (`TripleGraphPrinter`), `tools/vitruv/neojoin/tgg/driver/templates` (`Scaffolding`) and `tools/vitruv/neojoin/tgg/driver/constraints/%s.java` (`ConstraintSolver`).
+The templates and the constraint solver sources are loaded as resources by paths that are strings in the code: `tools/vitruv/neojoin/tgg/transpiler/templates` (`TripleGraphPrinter`), `tools/vitruv/neojoin/tgg/driver/templates` (`Scaffolding`) and `tools/vitruv/neojoin/tgg/driver/constraints/%s.java` (`ConstraintSolver`). `emsl-utils` precompiles its templates at build time from `src/main/resources/tools/vitruv/neojoin/tgg/emsl_utils/templates` (`sourceDirectory` of the jte plugin in its `pom.xml`).
 The compiler does not check these paths; `GenerateTripleGraphGrammarProjectTest` in `driver` covers the templates and the paths.
 When you move a package, update these strings.
 
 ## Build
 
-Requirements: JDK 21 for all modules.
+Requirements: JDK 21 or later.
 
 ```sh
 ./mvnw verify                                   # build and test all modules
