@@ -9,6 +9,7 @@ import tools.vitruv.neojoin.tgg.transpiler.TripleGraphPrinter;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -135,7 +136,7 @@ public class Scaffolding {
     }
 
     private static void mergeFiles(Path targetFile, Collection<Path> paths) {
-        try (FileWriter writer = new FileWriter(targetFile.toFile())) {
+        try (FileWriter writer = new FileWriter(targetFile.toFile(), StandardCharsets.UTF_8)) {
             for (var path : paths) {
                 appendFile(path, writer);
             }
@@ -145,7 +146,7 @@ public class Scaffolding {
     }
 
     private static void appendFile(Path path, FileWriter writer) throws IOException {
-        try (Scanner reader = new Scanner(path.toFile())) {
+        try (Scanner reader = new Scanner(path.toFile(), StandardCharsets.UTF_8)) {
             while (reader.hasNextLine()) {
                 writer.write(reader.nextLine());
                 writer.write("\n");
@@ -154,10 +155,10 @@ public class Scaffolding {
     }
 
     private static void copyModel(Path targetFile, Model model, Project project) {
-        try (FileWriter writer = new FileWriter(targetFile.toFile())) {
+        try (FileWriter writer = new FileWriter(targetFile.toFile(), StandardCharsets.UTF_8)) {
             writer.write("import \"platform:/resource/" + project.name() + "/src/SourceMetamodel.msl\"\n");
             writer.write("import \"platform:/resource/" + project.name() + "/src/TargetMetamodel.msl\"\n");
-            try (Scanner reader = new Scanner(model.path().toFile())) {
+            try (Scanner reader = new Scanner(model.path().toFile(), StandardCharsets.UTF_8)) {
                 while (reader.hasNextLine()) {
                     writer.write(reader.nextLine());
                     writer.write("\n");

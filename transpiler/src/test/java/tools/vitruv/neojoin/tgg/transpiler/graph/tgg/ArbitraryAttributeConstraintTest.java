@@ -17,7 +17,7 @@ class ArbitraryAttributeConstraintTest {
         constraint.addParameter("self", ConstantExpression.createPrimitive(""));
         constraint.addParameter("b", ConstantExpression.createPrimitive(""));
         var parameters = constraint.getParameters().stream().toList();
-        assertEquals("self", parameters.get(0).attribute());
+        assertEquals("self", parameters.getFirst().attribute());
         assertEquals("a", parameters.get(1).attribute());
         assertEquals("b", parameters.get(2).attribute());
         assertEquals("c", parameters.get(3).attribute());

@@ -33,7 +33,7 @@ class ConstantFilterTest {
                 .filter(pkg("A"), "id", LogicOperator.Equals, ConstantExpression.createString("foo")));
         var queries = resolve(view);
         assertEquals(1, queries.size());
-        var query = queries.get(0);
+        var query = queries.getFirst();
         assertEquals(
             "[src: [<++a: pkg.A;;.id==\"foo\">] tgt: [<++a': t.A';;>] corr: [++a<-->a']]",
             query.getGeneratedRules().toString()
@@ -47,7 +47,7 @@ class ConstantFilterTest {
                 .filter(pkg("A"), "id", LogicOperator.Equals, ConstantExpression.createString("foo")));
         var queries = resolve(view);
         assertEquals(1, queries.size());
-        var query = queries.get(0);
+        var query = queries.getFirst();
         assertEquals(
             "[src: [<++a: pkg.A;++-[b]->b;.id==\"foo\">, <++b: pkg.B;;>] tgt: [<++a': t.A';;>] corr: [++a<-->a', "
                 + "++b<-->a']]",
@@ -62,7 +62,7 @@ class ConstantFilterTest {
                 .filter(pkg("B"), "id", LogicOperator.Equals, ConstantExpression.createString("foo")));
         var queries = resolve(view);
         assertEquals(1, queries.size());
-        var query = queries.get(0);
+        var query = queries.getFirst();
         assertEquals(
             "[src: [<++a: pkg.A;++-[b]->b;>, <++b: pkg.B;;.id==\"foo\">] tgt: [<++a': t.A';;>] corr: [++a<-->a', "
                 + "++b<-->a']]",
