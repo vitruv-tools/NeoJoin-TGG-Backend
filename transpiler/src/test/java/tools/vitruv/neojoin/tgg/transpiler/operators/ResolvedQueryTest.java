@@ -31,7 +31,7 @@ class ResolvedQueryTest {
         view.addQuery(Query.from(pkg("A")).create(t("A'")).build().contains(pkg("B"), "b"));
         view.addQuery(Query.from(pkg("B")).create(t("B'")).build());
         var queries = resolve(view);
-        var queryA = queries.get(0);
+        var queryA = queries.getFirst();
         var queryB = queries.get(1);
 
         assertEquals(
@@ -51,7 +51,7 @@ class ResolvedQueryTest {
         view.addQuery(Query.from(pkg("A")).create(t("A'")).build().references(pkg("B"), "b"));
         view.addQuery(Query.from(pkg("B")).create(t("B'")).build());
         var queries = resolve(view);
-        var queryA = queries.get(0);
+        var queryA = queries.getFirst();
         var queryB = queries.get(1);
 
         assertEquals(
@@ -75,7 +75,7 @@ class ResolvedQueryTest {
         view.addQuery(Query.from(pkg("C")).create(t("C'")).build());
 
         var queries = resolve(view);
-        var queryA = queries.get(0);
+        var queryA = queries.getFirst();
         var queryB = queries.get(1);
         var queryC = queries.get(2);
 
@@ -104,7 +104,7 @@ class ResolvedQueryTest {
         view.addQuery(Query.from(pkg("B")).create(t("B'")).build());
         view.addQuery(Query.from(pkg("C")).create(t("C'")).build());
         var queries = resolve(view);
-        var queryA = queries.get(0);
+        var queryA = queries.getFirst();
         var queryB = queries.get(1);
         var queryC = queries.get(2);
         assertEquals(

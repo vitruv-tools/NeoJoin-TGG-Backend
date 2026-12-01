@@ -35,7 +35,7 @@ class DerivedProjectionTest {
         assertEquals(
             "[src: [<++a: pkg.A;;.name==<name>>] tgt: [<++a': t.A';;.name==<name1>>] corr: [++a<-->a'] cs: "
                 + "[capitalize(self: <name>,return: <name1>)]]",
-            resolve(view).get(0).getGeneratedRules().toString()
+            resolve(view).getFirst().getGeneratedRules().toString()
         );
     }
 
@@ -55,7 +55,7 @@ class DerivedProjectionTest {
             "[src: [<++a: pkg.A;++-[b]->b;.name==<name>>, <++b: pkg.B;;.index==<index>>] tgt: [<++a': "
                 + "t.A';;.name==<name1>>] corr: [++a<-->a', ++b<-->a'] cs: [concatWith(self: <name>,text: <index>,"
                 + "return: <name1>)]]",
-            resolve(view).get(0).getGeneratedRules().toString()
+            resolve(view).getFirst().getGeneratedRules().toString()
         );
 
     }

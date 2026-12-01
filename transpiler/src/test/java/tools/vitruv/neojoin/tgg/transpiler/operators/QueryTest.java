@@ -6,7 +6,7 @@ import tools.vitruv.neojoin.tgg.operators.FQN;
 import tools.vitruv.neojoin.tgg.operators.Link;
 import tools.vitruv.neojoin.tgg.operators.LogicOperator;
 import tools.vitruv.neojoin.tgg.operators.Query;
-import tools.vitruv.neojoin.tgg.operators.projections.SimpleProjection;
+import tools.vitruv.neojoin.tgg.operators.Projection.SimpleProjection;
 import tools.vitruv.neojoin.tgg.operators.selection.Pattern;
 import tools.vitruv.neojoin.tgg.operators.expressions.ConstantExpression;
 

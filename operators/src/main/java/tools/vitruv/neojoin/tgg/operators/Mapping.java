@@ -1,5 +1,6 @@
 package tools.vitruv.neojoin.tgg.operators;
 
+import java.util.Comparator;
 import java.util.Objects;
 
 /**
@@ -22,8 +23,21 @@ import java.util.Objects;
  * <pre>
  * { (A,A'), (B,A') }
  * </pre>
+ * Mappings are ordered by their source and then by their target, so that sets of mappings have a defined iteration
+ * order.
  */
-public record Mapping(FQN source, FQN target) {
+public record Mapping(FQN source, FQN target) implements Comparable<Mapping> {
+
+    private static final Comparator<Mapping> ORDER = Comparator
+            .comparing((Mapping mapping) -> mapping.source().metamodelName())
+            .thenComparing(mapping -> mapping.source().localName())
+            .thenComparing(mapping -> mapping.target().metamodelName())
+            .thenComparing(mapping -> mapping.target().localName());
+
+    @Override
+    public int compareTo(Mapping other) {
+        return ORDER.compare(this, other);
+    }
 
     @Override
     public String toString() {

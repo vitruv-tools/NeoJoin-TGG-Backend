@@ -133,10 +133,9 @@ public class ViewExtractor {
                                 String.format("Copying of References not supported: %s", feature));
                 case AQRFeature.Reference reference
                         when reference.kind()
-                                instanceof AQRFeature.Kind.Calculate calculateReference -> {
+                                instanceof AQRFeature.Kind.Calculate(var expression) -> {
                     final ReferenceOperator operator =
-                            patternMatchingStrategy.parseReferenceOperator(
-                                    calculateReference.expression());
+                            patternMatchingStrategy.parseReferenceOperator(expression);
                     final String sourceTypeNamespace =
                             Optional.ofNullable(reference.type().source())
                                     .map(AQRSource::from)

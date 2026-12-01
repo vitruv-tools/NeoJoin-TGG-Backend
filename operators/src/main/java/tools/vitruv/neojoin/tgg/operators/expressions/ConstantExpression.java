@@ -1,7 +1,5 @@
 package tools.vitruv.neojoin.tgg.operators.expressions;
 
-import java.util.Objects;
-
 /**
  * A constant expression
  *
@@ -12,12 +10,7 @@ import java.util.Objects;
  * constantString.value() == "\"Text\"";
  * </pre>
  */
-public class ConstantExpression implements ValueExpression {
-    private final String value;
-
-    public ConstantExpression(String value) {
-        this.value = value;
-    }
+public record ConstantExpression(String value) implements ValueExpression {
 
     public static ConstantExpression createString(String value) {
         return new ConstantExpression("\"" + value + "\"");
@@ -25,26 +18,6 @@ public class ConstantExpression implements ValueExpression {
 
     public static <T> ConstantExpression createPrimitive(T value) {
         return new ConstantExpression(value.toString());
-    }
-
-    public String value() {
-        return value;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof ConstantExpression other)) {
-            return false;
-        }
-        return Objects.equals(value, other.value);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(value);
     }
 
     @Override

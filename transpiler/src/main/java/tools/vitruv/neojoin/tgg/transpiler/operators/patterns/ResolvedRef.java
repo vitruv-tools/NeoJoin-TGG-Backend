@@ -5,16 +5,7 @@ import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.TGGLink;
 import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.TGGNode;
 import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.TGGSlice;
 
-import java.util.Objects;
-
-public class ResolvedRef implements ResolvedPatternLink {
-    private final FQN element;
-    private final String reference;
-
-    public ResolvedRef(FQN element, String reference) {
-        this.element = element;
-        this.reference = reference;
-    }
+public record ResolvedRef(FQN element, String reference) implements ResolvedPatternLink {
 
     @Override
     public TGGNode extendSlice(TGGSlice slice, TGGNode lastNode) {
@@ -24,25 +15,7 @@ public class ResolvedRef implements ResolvedPatternLink {
     }
 
     @Override
-    public FQN element() {
-        return element;
-    }
-
-    @Override
     public String toString() {
         return "-[" + reference + "]->" + element.fqn();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof ResolvedRef ref)) {
-            return false;
-        }
-        return Objects.equals(element, ref.element) && Objects.equals(reference, ref.reference);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(element, reference);
     }
 }

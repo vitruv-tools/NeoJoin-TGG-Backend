@@ -4,7 +4,7 @@ import tools.vitruv.neojoin.tgg.operators.FQN;
 import tools.vitruv.neojoin.tgg.operators.LogicOperator;
 import tools.vitruv.neojoin.tgg.operators.expressions.ConstantExpression;
 import tools.vitruv.neojoin.tgg.operators.Filter;
-import tools.vitruv.neojoin.tgg.operators.filters.ConstantFilter;
+import tools.vitruv.neojoin.tgg.operators.Filter.ConstantFilter;
 
 public interface Filterable<T> {
     FQN defaultFilterTarget();

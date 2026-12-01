@@ -17,10 +17,10 @@ import tools.vitruv.neojoin.tgg.operators.Projection;
 import tools.vitruv.neojoin.tgg.operators.Query;
 import tools.vitruv.neojoin.tgg.operators.Selection;
 import tools.vitruv.neojoin.tgg.operators.expressions.ConstantExpression;
-import tools.vitruv.neojoin.tgg.operators.filters.ConstantFilter;
-import tools.vitruv.neojoin.tgg.operators.filters.FunctionFilter;
-import tools.vitruv.neojoin.tgg.operators.projections.DerivedProjection;
-import tools.vitruv.neojoin.tgg.operators.projections.SimpleProjection;
+import tools.vitruv.neojoin.tgg.operators.Filter.ConstantFilter;
+import tools.vitruv.neojoin.tgg.operators.Filter.FunctionFilter;
+import tools.vitruv.neojoin.tgg.operators.Projection.DerivedProjection;
+import tools.vitruv.neojoin.tgg.operators.Projection.SimpleProjection;
 import tools.vitruv.neojoin.tgg.operators.reference_operator.ReferenceOperatorChain;
 import tools.vitruv.neojoin.tgg.operators.selection.From;
 import tools.vitruv.neojoin.tgg.operators.selection.Join;
@@ -100,7 +100,6 @@ public class TranspilerQueryResolver extends QueryResolver<
             case SimpleProjection(var source, var target, var sourceProperty, var targetProperty) ->
                 new ResolvedSimpleProjection(resolvePattern(source), target, sourceProperty, targetProperty);
             case DerivedProjection derivedProjection -> new ResolvedDerivedProjection(derivedProjection);
-            default -> throw new RuntimeException("Unknown projection type while resolving");
         };
     }
 
@@ -182,7 +181,6 @@ public class TranspilerQueryResolver extends QueryResolver<
         return switch (filter) {
             case ConstantFilter constantFilter -> new ResolvedConstantFilter(constantFilter);
             case FunctionFilter functionFilter -> new ResolvedFunctionFilter(functionFilter);
-            default -> throw new RuntimeException("Unknown filter type while resolving");
         };
     }
 
@@ -208,11 +206,10 @@ public class TranspilerQueryResolver extends QueryResolver<
     @Override
     ResolvedPatternLink resolvePatternLink(PatternLink patternLink) {
         return switch (patternLink) {
-            case From form -> new ResolvedFrom(form.element());
-            case Join join -> new ResolvedJoin(join.element(), join.constrainedProperties());
+            case From(var element) -> new ResolvedFrom(element);
+            case Join(var element, var constrainedProperties) -> new ResolvedJoin(element, constrainedProperties);
             case ThetaJoin thetaJoin -> new ResolvedThetaJoin(thetaJoin.element(), thetaJoin.function());
-            case Ref ref -> new ResolvedRef(ref.element(), ref.reference());
-            default -> throw new RuntimeException("Unknown pattern type while resolving");
+            case Ref(var element, var reference) -> new ResolvedRef(element, reference);
         };
     }
 

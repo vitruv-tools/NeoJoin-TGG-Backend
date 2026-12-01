@@ -38,7 +38,7 @@ class LinkTest {
             "[src: [<++a: pkg.A;;>] tgt: [<++a': t.A';;>] corr: [++a<-->a'], src: [<a: pkg.A;++-[c]->c;>, <c: "
                 + "pkg.C;;>] tgt: [<a': t.A';++-[b]->b';>, <++b': t.B';++-[c]->c';>, <c': t.C';;>] corr: [a<-->a', "
                 + "c<-->c']]",
-            resolve(view).get(0).getGeneratedRules().toString()
+            resolve(view).getFirst().getGeneratedRules().toString()
         );
     }
 
@@ -54,7 +54,7 @@ class LinkTest {
             "[src: [<++a: pkg.A;;>] tgt: [<++a': t.A';;>] corr: [++a<-->a'], src: [<a: pkg.A;++-[c]->c;>, <c: "
                 + "pkg.C;;.id==\"foo\">] tgt: [<a': t.A';++-[b]->b';>, <++b': t.B';++-[c]->c';>, <c': t.C';;>] corr: "
                 + "[a<-->a', c<-->c']]",
-            resolve(view).get(0).getGeneratedRules().toString()
+            resolve(view).getFirst().getGeneratedRules().toString()
         );
     }
 
@@ -70,7 +70,7 @@ class LinkTest {
             "[src: [<++a: pkg.A;;>] tgt: [<++a': t.A';;>] corr: [++a<-->a'], src: [<a: pkg.A;++-[c]->c;>, <c: "
                 + "pkg.C;;.id==\"foo\">] tgt: [<a': t.A';++-[b]->b';>, <++b': t.B';++-[c]->c';>, <c': t.C';;>] corr: "
                 + "[a<-->a', c<-->c']]",
-            resolve(view).get(0).getGeneratedRules().toString()
+            resolve(view).getFirst().getGeneratedRules().toString()
         );
     }
 

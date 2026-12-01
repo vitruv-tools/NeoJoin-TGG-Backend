@@ -5,8 +5,8 @@ import tools.vitruv.neojoin.tgg.transpiler.operators.patterns.ResolvedPattern;
 import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.TGGSlice;
 import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.TripleRule;
 
-import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
 public class ResolvedSelection implements RuleGenerator {
     private final ResolvedPattern source;
@@ -31,7 +31,7 @@ public class ResolvedSelection implements RuleGenerator {
      * @return set of mappings
      */
     public Set<Mapping> mappings() {
-        var mappings = new HashSet<Mapping>();
+        var mappings = new TreeSet<Mapping>();
         for (var sourceElement : source.elements()) {
             for (var targetElement : target.elements()) {
                 mappings.add(new Mapping(sourceElement, targetElement));

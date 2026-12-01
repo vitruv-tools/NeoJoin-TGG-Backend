@@ -1,7 +1,5 @@
 package tools.vitruv.neojoin.tgg.operators.expressions;
 
-import java.util.Objects;
-
 /**
  * A variable expression
  *
@@ -9,37 +7,7 @@ import java.util.Objects;
  * var variable = new VariableExpression("x");
  * </pre>
  */
-public class VariableExpression implements ValueExpression {
-    private final String name;
-
-    /**
-     * Creates a variable with the given name
-     *
-     * @param name Name of the variable
-     */
-    public VariableExpression(String name) {
-        this.name = name;
-    }
-
-    public String name() {
-        return name;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof VariableExpression other)) {
-            return false;
-        }
-        return Objects.equals(name, other.name);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(name);
-    }
+public record VariableExpression(String name) implements ValueExpression {
 
     @Override
     public String toString() {

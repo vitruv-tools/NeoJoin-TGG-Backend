@@ -23,21 +23,21 @@ All modules use the package root `tools.vitruv.neojoin.tgg` (`operators`, `trans
 
 Details of the rows:
 
-* `operators`: The operator API (`View`, `Query`, `Selection`, `Projection`, `Filter`, `Link`, `Containment`, ...) is built with fluent builders (`Query.from(..).create(..).build()`). `ViewExtractor` converts the AQR to a `View`. The module depends on `model` and `expression-parser` of the NeoJoin repository.
-* `transpiler`: `TranspilerQueryResolver` resolves the operators into `Resolved*` operators. The graph model (`graph/pattern`, `graph/tgg`) holds the `TripleRule`s and the `TripleGrammar`. `EmoflonTripleGraphGrammarPreprocessor` adapts the grammar to eMoflon::Neo, and `TripleGraphPrinter` writes it as eMSL with jte templates. The reference operators have their `Resolved*` counterparts in `operators/reference_operators`; not every operator has one.
+* `operators`: The operator API (`View`, `Query`, `Selection`, `Projection`, `Filter`, `Link`, `Containment`, ...) is built with fluent builders (`Query.from(..).create(..).build()`). `Projection`, `Filter` and `PatternLink` are sealed; the variants of `Projection` and `Filter` are nested records (`Projection.SimpleProjection`, `Filter.ConstantFilter`, ...). `ViewExtractor` converts the AQR to a `View`. The module depends on `model` and `expression-parser` of the NeoJoin repository.
+* `transpiler`: `TranspilerQueryResolver` resolves the operators into `Resolved*` operators. The graph model (`graph/pattern`, `graph/tgg`) holds the `TripleRule`s and the `TripleGrammar`. `EmoflonTripleGraphGrammarPreprocessor` adapts the grammar to eMoflon::Neo, and `TripleGraphPrinter` writes it as eMSL with jte templates. The `Resolved*` counterparts of the operators are in packages below `operators` (for example `operators/projections` and `operators/filters` for the nested records of `Projection` and `Filter`, and `operators/reference_operators`); not every operator has one.
 * `driver`: `API` and `Scaffolding` generate the eMoflon::Neo Eclipse project (jte templates and constraint solvers in `src/main/resources`). The tests of `driver` also use `common` and `frontend/language` of the NeoJoin repository (test scope).
 * `p2wrappers`: The eMoflon::Neo eMSL bundle (`org.emoflon.neo.emsl`) is only available on a p2 update site and needs the plugin repository `artifactory.openntf.org`. The wrapper is not published to Maven Central; the backend publishes no artifacts and no other repository depends on it.
 
 ### Pipeline internals
 
 Text output (eMSL and the project files) is generated with [jte](https://jte.gg/) templates.
-The templates and the constraint solver sources are loaded as resources by paths that are strings in the code: `tools/vitruv/neojoin/tgg/transpiler/templates` (`TripleGraphPrinter`), `tools/vitruv/neojoin/tgg/driver/templates` (`Scaffolding`) and `tools/vitruv/neojoin/tgg/driver/constraints/%s.java` (`ConstraintSolver`).
+The templates and the constraint solver sources are loaded as resources by paths that are strings in the code: `tools/vitruv/neojoin/tgg/transpiler/templates` (`TripleGraphPrinter`), `tools/vitruv/neojoin/tgg/driver/templates` (`Scaffolding`) and `tools/vitruv/neojoin/tgg/driver/constraints/%s.java` (`ConstraintSolver`). `emsl-utils` precompiles its templates at build time from `src/main/resources/tools/vitruv/neojoin/tgg/emsl_utils/templates` (`sourceDirectory` of the jte plugin in its `pom.xml`).
 The compiler does not check these paths; `GenerateTripleGraphGrammarProjectTest` in `driver` covers the templates and the paths.
 When you move a package, update these strings.
 
 ## Build
 
-Requirements: JDK 21 for all modules.
+Requirements: JDK 21 or later.
 
 ```sh
 ./mvnw verify                                   # build and test all modules
@@ -54,7 +54,7 @@ Requirements: JDK 21 for all modules.
 
 * **Formatting** (`.editorconfig`): 4-space indent (2 for YAML and `pom.xml`), UTF-8, final newline, no trailing whitespace. Multi-line argument lists and record components go one per line with the closing parenthesis on its own line.
 * **Checkstyle**: `checkstyle.xml` (the same file as in the other NeoJoin repositories: 4-space indent, line length 120, no wildcard imports; Javadoc is not required, only the format of existing Javadoc is checked). The check is optional for local builds (see the readme, "Code Style"); the CI job `Checkstyle` checks all modules and fails on violations.
-* **Modern Java**: prefer `record`s for data, `sealed interface` with records for sum types, `var` for locals, text blocks, streams, switch expressions and `instanceof` pattern matching. This repository requires Java 21; do not copy its code into the Java 17 modules of the NeoJoin repository.
+* **Modern Java**: prefer `record`s for data, `sealed interface` with records for sum types, `var` for locals, text blocks, streams, switch expressions and `instanceof` pattern matching. This repository requires Java 21.
 * **Javadoc** on public classes and non-trivial methods. Inline comments are short lowercase phrases.
 * **Errors**: queries with unsupported features are rejected with `UnsupportedProjectionException` (module `operators`) or `UnsupportedOperationException`; the readme lists them under "Limitations". Reference expressions that cannot be parsed throw `UnsupportedReferenceExpressionException` from the `expression-parser`. Checked exceptions and I/O problems are mostly wrapped in `RuntimeException`.
 * **Commits**: a short imperative subject. Dependabot uses the prefixes `Maven(deps):` and `GitHub Actions(deps):`.
@@ -72,17 +72,17 @@ Requirements: JDK 21 for all modules.
 Dependabot proposes Maven and GitHub Actions updates daily (`.github/dependabot.yml`).
 Dependabot does not propose ignored updates again, so whoever changes the update trigger revisits the rule.
 
-| Dependency                                                 | Pin                                                        | Reason                                                                                                                 | Update trigger                                                                            |
-| ---------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `org.eclipse.xtext:*` 2.42.0                               | ignored in `dependabot.yml`, managed in the root `pom.xml` | The version has to match the Xtext version of the NeoJoin language module, which is on the test classpath of `driver`. | NeoJoin changes its Xtext version.                                                        |
-| `org.antlr:antlr-runtime` 3.2                              | ignored in `dependabot.yml`, managed in the root `pom.xml` | Xtext 2.42 requires `org.antlr.runtime` in `[3.2.0,3.2.1)`; ANTLR 3.5 breaks the generated parsers.                    | Xtext and the eMSL bundle move to a newer ANTLR runtime. See the details below the table. |
-| `org.eclipse.platform:org.eclipse.core.resources` 3.19.100 | ignored in `dependabot.yml`, managed in the root `pom.xml` | Newer versions need a newer Eclipse platform than Xtext 2.42 brings.                                                   | NeoJoin changes its Xtext version.                                                        |
-| NeoJoin artifacts                                          | snapshot versions                                          | The build uses the snapshot versions of the NeoJoin repository; see "Build".                                           | None; `--update-snapshots` fetches the latest snapshot.                                   |
+| Dependency                                                                | Pin                                                        | Reason                                                                                                                                                  | Update trigger                                                                             |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `org.eclipse.xtext:*`                                                     | ignored in `dependabot.yml`, managed in the root `pom.xml` | The version has to match the Xtext version of the NeoJoin language module, which is on the test classpath of `driver`.                                  | NeoJoin changes its Xtext version.                                                         |
+| `org.antlr:antlr-runtime`                                                 | ignored in `dependabot.yml`, managed in the root `pom.xml` | Xtext requires `org.antlr.runtime` in `[3.2.0,3.2.1)`; ANTLR 3.5 breaks the generated parsers.                                                          | Xtext and the eMSL bundle move to a newer ANTLR runtime. See the details below the table.  |
+| `org.eclipse.platform:org.eclipse.core.resources` and `...equinox.common` | managed in the root `pom.xml`                              | The platform jars have to match: an older `equinox.common` next to a newer `core.resources` fails the tests of `emsl-utils` with a `SecurityException`. | An update of `core.resources` needs the `equinox.common` that its `core.runtime` asks for. |
+| `org.eclipse.platform:org.eclipse.osgi`                                   | managed in the root `pom.xml`                              | A dependency of this repository asks for a higher version than NeoJoin manages (`requireUpperBoundDeps`).                                               | `requireUpperBoundDeps` reports a version that is too low.                                 |
+| NeoJoin artifacts                                                         | snapshot versions                                          | The build uses the snapshot versions of the NeoJoin repository; see "Build".                                                                            | None; `--update-snapshots` fetches the latest snapshot.                                    |
 
 Details of the rows:
 
-* `org.antlr:antlr-runtime`: Xtext 2.42 requires `org.antlr.runtime` in `[3.2.0,3.2.1)`, and parsers generated by Xtext use `Token.EOF_TOKEN`, which ANTLR 3.5 removed (NeoJoin's language tests fail with 3.5.3: `NoSuchFieldError`). NeoJoin pins the same version. Do not merge a Dependabot update before the tests of `emsl-parser` and `driver` pass.
-* `org.eclipse.platform:org.eclipse.core.resources`: Newer versions need a newer Eclipse platform than Xtext 2.42 brings (`equinox.common` 3.19.0); `requireUpperBoundDeps` rejects the mix (3.24.100 needs `core.runtime` 3.35.0).
+* `org.antlr:antlr-runtime`: Xtext requires `org.antlr.runtime` in `[3.2.0,3.2.1)`, and parsers generated by Xtext use `Token.EOF_TOKEN`, which ANTLR 3.5 removed (NeoJoin's language tests fail with 3.5.3: `NoSuchFieldError`). NeoJoin pins the same version. Do not merge a Dependabot update before the tests of `emsl-parser` and `driver` pass.
 
 ## Issues and Pull Requests
 

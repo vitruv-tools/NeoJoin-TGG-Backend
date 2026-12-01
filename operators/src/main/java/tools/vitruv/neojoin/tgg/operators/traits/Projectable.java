@@ -3,8 +3,8 @@ package tools.vitruv.neojoin.tgg.operators.traits;
 import tools.vitruv.neojoin.tgg.operators.FQN;
 import tools.vitruv.neojoin.tgg.operators.FunctionInvocation;
 import tools.vitruv.neojoin.tgg.operators.Projection;
-import tools.vitruv.neojoin.tgg.operators.projections.DerivedProjection;
-import tools.vitruv.neojoin.tgg.operators.projections.SimpleProjection;
+import tools.vitruv.neojoin.tgg.operators.Projection.DerivedProjection;
+import tools.vitruv.neojoin.tgg.operators.Projection.SimpleProjection;
 import tools.vitruv.neojoin.tgg.operators.selection.Pattern;
 
 public interface Projectable<T> {

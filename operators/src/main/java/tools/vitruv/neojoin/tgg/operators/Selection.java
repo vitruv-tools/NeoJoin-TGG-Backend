@@ -2,8 +2,8 @@ package tools.vitruv.neojoin.tgg.operators;
 
 import tools.vitruv.neojoin.tgg.operators.selection.Pattern;
 
-import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * A transformation from a source pattern to a target pattern.
@@ -55,8 +55,8 @@ import java.util.Set;
  *      Pattern.from(fqn("A'"))
  * );
  * var query = new Query(selection);
- * query.project(new SimpleProjection(Pattern.from(fqn("B")), fqn("A'"), "name", "name"));
- * query.project(new SimpleProjection(Pattern.from(fqn("A")), fqn("A'"), "name", "othername"));
+ * query.project(new Projection.SimpleProjection(Pattern.from(fqn("B")), fqn("A'"), "name", "name"));
+ * query.project(new Projection.SimpleProjection(Pattern.from(fqn("A")), fqn("A'"), "name", "othername"));
  * </pre>
  * <h2>Transforming strongly connected elements together</h2>
  * Sometimes, we need to transform strongly connected elements as one element. In this case, we can use reference
@@ -99,7 +99,7 @@ public record Selection(Pattern source, Pattern target) {
      * @return set of mappings
      */
     public Set<Mapping> mappings() {
-        var mappings = new HashSet<Mapping>();
+        var mappings = new TreeSet<Mapping>();
         for (var sourceElement : source.elements()) {
             for (var targetElement : target.elements()) {
                 mappings.add(new Mapping(sourceElement, targetElement));
@@ -122,7 +122,7 @@ public record Selection(Pattern source, Pattern target) {
      * @return set of mappings
      */
     public Set<Mapping> primaryMappings() {
-        var mappings = new HashSet<Mapping>();
+        var mappings = new TreeSet<Mapping>();
         mappings.add(new Mapping(source.top(), target.top()));
         mappings.add(new Mapping(source.top(), target.bottom()));
         mappings.add(new Mapping(source.bottom(), target.top()));

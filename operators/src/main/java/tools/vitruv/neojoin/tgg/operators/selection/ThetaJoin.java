@@ -4,7 +4,7 @@ import tools.vitruv.neojoin.tgg.operators.FQN;
 import tools.vitruv.neojoin.tgg.operators.FunctionInvocation;
 import tools.vitruv.neojoin.tgg.operators.expressions.ConstantExpression;
 
-public class ThetaJoin implements PatternLink {
+public final class ThetaJoin implements PatternLink {
     private final FQN element;
     private final FunctionInvocation function;
 

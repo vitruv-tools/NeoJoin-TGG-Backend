@@ -2,7 +2,7 @@ package tools.vitruv.neojoin.tgg.transpiler.operators.filters;
 
 import org.junit.jupiter.api.Test;
 import tools.vitruv.neojoin.tgg.operators.FQN;
-import tools.vitruv.neojoin.tgg.operators.filters.FunctionFilter;
+import tools.vitruv.neojoin.tgg.operators.Filter.FunctionFilter;
 import tools.vitruv.neojoin.tgg.transpiler.TranspilerQueryResolver;
 import tools.vitruv.neojoin.tgg.operators.expressions.ConstantExpression;
 import tools.vitruv.neojoin.tgg.operators.Query;
@@ -43,7 +43,7 @@ class FunctionFilterTest {
         view.addQuery(Query.from(pkg("A")).create(t("A'")).build().filter(filter));
         var queries = resolve(view);
         assertEquals(1, queries.size());
-        var query = queries.get(0);
+        var query = queries.getFirst();
         assertEquals(
             "[src: [<++a: pkg.A;;.name==<name>>] tgt: [<++a': t.A';;>] corr: [++a<-->a'] cs: [startsWith(prefix: "
                 + "\"foo\",self: <name>)]]",
@@ -62,7 +62,7 @@ class FunctionFilterTest {
         view.addQuery(Query.from(pkg("A")).ref(pkg("B"), "b").create(t("A'")).build().filter(filter));
         var queries = resolve(view);
         assertEquals(1, queries.size());
-        var query = queries.get(0);
+        var query = queries.getFirst();
         assertEquals(
             "[src: [<++a: pkg.A;++-[b]->b;.name==<name>>, <++b: pkg.B;;.prename==<prename>,.surname==<surname>>] "
                 + "tgt: [<++a': t.A';;>] corr: [++a<-->a', ++b<-->a'] cs: [concatWith(self: <prename>,text: "
