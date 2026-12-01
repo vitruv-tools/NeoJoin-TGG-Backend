@@ -21,11 +21,6 @@
     </dependency>
     <dependency>
       <groupId>gg.jte</groupId>
-      <artifactId>jte</artifactId>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>gg.jte</groupId>
       <artifactId>jte-runtime</artifactId>
     </dependency>
 
