@@ -206,10 +206,10 @@ public class TranspilerQueryResolver extends QueryResolver<
     @Override
     ResolvedPatternLink resolvePatternLink(PatternLink patternLink) {
         return switch (patternLink) {
-            case From form -> new ResolvedFrom(form.element());
-            case Join join -> new ResolvedJoin(join.element(), join.constrainedProperties());
+            case From(var element) -> new ResolvedFrom(element);
+            case Join(var element, var constrainedProperties) -> new ResolvedJoin(element, constrainedProperties);
             case ThetaJoin thetaJoin -> new ResolvedThetaJoin(thetaJoin.element(), thetaJoin.function());
-            case Ref ref -> new ResolvedRef(ref.element(), ref.reference());
+            case Ref(var element, var reference) -> new ResolvedRef(element, reference);
         };
     }
 

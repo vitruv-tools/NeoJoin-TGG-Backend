@@ -95,8 +95,8 @@ public abstract class AbstractGraphNode<
         }
 
         final Attribute existingAttribute = existingAttributeOptional.get();
-        if (existingAttribute.value() instanceof VariableExpression variableExpression) {
-            return variableExpression.name();
+        if (existingAttribute.value() instanceof VariableExpression(var name)) {
+            return name;
         }
 
         return nameRepository.getLower(propertyName);
