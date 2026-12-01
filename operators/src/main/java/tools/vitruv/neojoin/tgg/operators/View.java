@@ -1,9 +1,9 @@
 package tools.vitruv.neojoin.tgg.operators;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * A view consisting of multiple interdependent queries
@@ -150,7 +150,7 @@ public record View(List<Query> queries) {
      * @return set of mappings
      */
     public Set<Mapping> mappings() {
-        var mappings = new HashSet<Mapping>();
+        var mappings = new TreeSet<Mapping>();
         for (var query : queries) {
             mappings.addAll(query.mappings());
         }

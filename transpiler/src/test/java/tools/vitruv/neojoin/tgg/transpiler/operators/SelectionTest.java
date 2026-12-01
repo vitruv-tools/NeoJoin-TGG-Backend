@@ -111,7 +111,7 @@ class SelectionTest {
         selection.extendRule(rule);
         assertEquals(
             "src: [<a: pkg.A;-[c]->c;>, <c: pkg.C;-[b]->b;>, <b: pkg.B;;>] tgt: [<a': t.A';-[b]->b';>, <b': t.B';;>] "
-                + "corr: [a<-->a', a<-->b', b<-->a', c<-->a', b<-->b', c<-->b']",
+                + "corr: [a<-->a', a<-->b', b<-->a', b<-->b', c<-->a', c<-->b']",
             rule.toString()
         );
     }
