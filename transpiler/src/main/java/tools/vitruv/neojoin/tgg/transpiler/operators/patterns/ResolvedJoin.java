@@ -9,21 +9,17 @@ import tools.vitruv.neojoin.tgg.transpiler.graph.tgg.TGGSlice;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class ResolvedJoin implements ResolvedPatternLink {
-    private final FQN element;
-    private final List<Tuple<String, String>> constrainedProperties;
+public record ResolvedJoin(FQN element, List<Tuple<String, String>> constrainedProperties)
+        implements ResolvedPatternLink {
 
-    public ResolvedJoin(FQN element, Collection<Tuple<String, String>> constrainedProperties) {
-        this.element = element;
-        this.constrainedProperties = List.copyOf(constrainedProperties);
+    public ResolvedJoin {
+        constrainedProperties = List.copyOf(constrainedProperties);
     }
 
-    @Override
-    public FQN element() {
-        return element;
+    public ResolvedJoin(FQN element, Collection<Tuple<String, String>> constrainedProperties) {
+        this(element, List.copyOf(constrainedProperties));
     }
 
     @Override
@@ -43,19 +39,5 @@ public class ResolvedJoin implements ResolvedPatternLink {
                 .map(props -> props.first() + "==" + props.last())
                 .collect(Collectors.joining(","));
         return " ⨝(" + conditions + ") " + element.fqn();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof ResolvedJoin join)) {
-            return false;
-        }
-        return Objects.equals(element, join.element)
-                && Objects.equals(constrainedProperties, join.constrainedProperties);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(element, constrainedProperties);
     }
 }

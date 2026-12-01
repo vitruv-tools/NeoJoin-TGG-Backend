@@ -5,35 +5,24 @@ import tools.vitruv.neojoin.tgg.operators.Tuple;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
-public final class Join implements PatternLink {
-    private final FQN element;
-    private final List<Tuple<String, String>> constrainedProperties;
+public record Join(FQN element, List<Tuple<String, String>> constrainedProperties) implements PatternLink {
+
+    public Join {
+        constrainedProperties = List.copyOf(constrainedProperties);
+    }
 
     public Join(FQN element, Collection<Tuple<String, String>> constrainedProperties) {
-        this.element = element;
-        this.constrainedProperties = List.copyOf(constrainedProperties);
+        this(element, List.copyOf(constrainedProperties));
     }
 
     public Join(FQN element, String originProperty, String destinationProperty) {
-        this.element = element;
-        this.constrainedProperties = List.of(new Tuple<>(originProperty, destinationProperty));
+        this(element, List.of(new Tuple<>(originProperty, destinationProperty)));
     }
 
     public Join(FQN element, String property) {
-        this.element = element;
-        this.constrainedProperties = List.of(new Tuple<>(property, property));
-    }
-
-    @Override
-    public FQN element() {
-        return element;
-    }
-
-    public List<Tuple<String, String>> constrainedProperties() {
-        return constrainedProperties;
+        this(element, List.of(new Tuple<>(property, property)));
     }
 
     @Override
@@ -42,19 +31,5 @@ public final class Join implements PatternLink {
                 .map(props -> props.first() + "==" + props.last())
                 .collect(Collectors.joining(","));
         return " ⨝(" + conditions + ") " + element.fqn();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof Join join)) {
-            return false;
-        }
-        return Objects.equals(element, join.element)
-                && Objects.equals(constrainedProperties, join.constrainedProperties);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(element, constrainedProperties);
     }
 }
