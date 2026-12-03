@@ -18,13 +18,11 @@ updates:
   commit-message:
     prefix: "Maven"
     include: "scope"
-  ignore:
-  - dependency-name: "org.eclipse.xtext:*" # has to match the version of the NeoJoin language module
-  - dependency-name: "org.antlr:antlr-runtime" # Xtext requires the ANTLR runtime [3.2.0,3.2.1); its generated parsers use Token.EOF_TOKEN, which 3.5 removed
+  # Xtext, EMF, ANTLR and the other versions shared with NeoJoin come from the NeoJoin BOM: Dependabot proposes them in
+  # the NeoJoin repository only.
+  # An update of org.eclipse.core.resources may need higher versions of equinox.common and org.eclipse.osgi in the
+  # NeoJoin BOM first (requireUpperBoundDeps, see the root pom.xml).
   groups:
-    emf: # the EMF libraries have to move together: emf.ecore asks for the matching emf.common (requireUpperBoundDeps)
-      patterns:
-      - "org.eclipse.emf:*"
     jte:
       patterns:
       - "gg.jte:*"

@@ -28,6 +28,7 @@
       <version>${project.version}</version>
     </dependency>
 
+    <!-- the jte compiler: Scaffolding compiles its templates at run time (TemplateEngine.create) -->
     <dependency>
       <groupId>gg.jte</groupId>
       <artifactId>jte</artifactId>
@@ -36,19 +37,24 @@
       <groupId>gg.jte</groupId>
       <artifactId>jte-runtime</artifactId>
     </dependency>
+    <!-- only the tests use these directly; not test scope, because operators needs them at run time -->
+    <dependency>
+      <groupId>tools.vitruv</groupId>
+      <artifactId>tools.vitruv.neojoin.model</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>tools.vitruv</groupId>
+      <artifactId>tools.vitruv.neojoin.expression-parser.parser</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.emf</groupId>
+      <artifactId>org.eclipse.emf.ecore</artifactId>
+    </dependency>
 
-    <dependency>
-      <groupId>${project.groupId}</groupId>
-      <artifactId>tools.vitruv.neojoin.common</artifactId>
-      <version>${project.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>${project.groupId}</groupId>
-      <artifactId>tools.vitruv.neojoin.frontend.language</artifactId>
-      <version>${project.version}</version>
-      <scope>test</scope>
-    </dependency>
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>tools.vitruv.neojoin.tgg.emsl-utils</artifactId>
@@ -59,6 +65,17 @@
       <groupId>${project.groupId}</groupId>
       <artifactId>tools.vitruv.neojoin.tgg.emsl-parser</artifactId>
       <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>tools.vitruv</groupId>
+      <artifactId>tools.vitruv.neojoin.common</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>tools.vitruv</groupId>
+      <artifactId>tools.vitruv.neojoin.frontend.language</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

@@ -14,6 +14,8 @@
   <description>Parser for eMSL, the textual metamodel and model language of eMoflon::Neo.</description>
 
   <dependencies>
+    <!-- brings the eMSL bundle (org.emoflon.neo.emsl), which only this wrapper module can resolve from the p2 update
+         site -->
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>tools.vitruv.neojoin.tgg.p2wrappers.emsl</artifactId>
@@ -28,9 +30,13 @@
       <groupId>org.eclipse.emf</groupId>
       <artifactId>org.eclipse.emf.ecore</artifactId>
     </dependency>
+    <!-- run-time dependencies of the eMSL bundle, which the p2 wrapper does not declare (also antlr-runtime and
+         commons-lang below): without them the tests of emsl-utils fail (NoClassDefFoundError for
+         org.eclipse.core.resources.IProject, "Error executing EValidator") -->
     <dependency>
       <groupId>org.eclipse.platform</groupId>
       <artifactId>org.eclipse.core.resources</artifactId>
+      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>org.eclipse.xtext</groupId>
@@ -40,6 +46,7 @@
       <groupId>org.eclipse.xtext</groupId>
       <artifactId>org.eclipse.xtext.util</artifactId>
     </dependency>
+    <!-- EmslParser calls EMSLStandaloneSetup.createInjectorAndDoEMFRegistration, which returns a Guice Injector -->
     <dependency>
       <groupId>com.google.inject</groupId>
       <artifactId>guice</artifactId>
@@ -47,10 +54,12 @@
     <dependency>
       <groupId>org.antlr</groupId>
       <artifactId>antlr-runtime</artifactId>
+      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>commons-lang</groupId>
       <artifactId>commons-lang</artifactId>
+      <scope>runtime</scope>
     </dependency>
   </dependencies>
 </project>
