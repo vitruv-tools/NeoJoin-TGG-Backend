@@ -38,6 +38,8 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <sonar.organization>vitruv-tools</sonar.organization>
+    <!-- the nightly snapshot of NeoJoin main, see docs/development.md (Build) -->
+    <neojoin.version>0.1.0-SNAPSHOT</neojoin.version>
   </properties>
 
   <!-- Modules -->
@@ -53,20 +55,25 @@
   <!-- Dependency Management -->
   <dependencyManagement>
     <dependencies>
+      <!-- the versions that this repository shares with NeoJoin; see docs/development.md (Dependencies). The first
+           entry: of several imported BOMs, the first one wins -->
       <dependency>
-        <groupId>com.google.guava</groupId>
-        <artifactId>guava</artifactId>
-        <version>33.7.2-jre</version>
-      </dependency>
-      <dependency>
-        <groupId>com.google.inject</groupId>
-        <artifactId>guice</artifactId>
-        <version>7.0.0</version>
+        <groupId>tools.vitruv</groupId>
+        <artifactId>tools.vitruv.neojoin.bom</artifactId>
+        <version>${neojoin.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
       </dependency>
       <dependency>
         <groupId>commons-lang</groupId>
         <artifactId>commons-lang</artifactId>
         <version>2.6</version>
+      </dependency>
+      <!-- resolved from the p2 update site that p2wrappers/emsl declares -->
+      <dependency>
+        <groupId>emoflon-neo</groupId>
+        <artifactId>org.emoflon.neo.emsl</artifactId>
+        <version>1.0.0.202510231833</version>
       </dependency>
       <dependency>
         <groupId>gg.jte</groupId>
@@ -78,79 +85,60 @@
         <artifactId>jte-runtime</artifactId>
         <version>3.2.5</version>
       </dependency>
-      <dependency>
-        <groupId>org.antlr</groupId>
-        <artifactId>antlr-runtime</artifactId>
-        <version>3.2</version>
-      </dependency>
-      <dependency>
-        <groupId>org.assertj</groupId>
-        <artifactId>assertj-core</artifactId>
-        <version>3.27.7</version>
-      </dependency>
-      <dependency>
-        <groupId>org.eclipse.emf</groupId>
-        <artifactId>org.eclipse.emf.common</artifactId>
-        <version>2.46.0</version>
-      </dependency>
-      <dependency>
-        <groupId>org.eclipse.emf</groupId>
-        <artifactId>org.eclipse.emf.ecore</artifactId>
-        <version>2.43.0</version>
-      </dependency>
-      <!-- The Xtext version has to match the one used by the NeoJoin language module,
-      which is on the test classpath of the driver module. -->
-      <dependency>
-        <groupId>org.eclipse.xtext</groupId>
-        <artifactId>org.eclipse.xtext</artifactId>
-        <version>2.44.0</version>
-      </dependency>
-      <dependency>
-        <groupId>org.eclipse.xtext</groupId>
-        <artifactId>org.eclipse.xtext.util</artifactId>
-        <version>2.44.0</version>
-      </dependency>
-      <dependency>
-        <groupId>org.eclipse.xtext</groupId>
-        <artifactId>org.eclipse.xtext.xbase.lib</artifactId>
-        <version>2.44.0</version>
-      </dependency>
-      <!-- higher than the version that NeoJoin manages: a dependency of this repository asks for it (requireUpperBoundDeps) -->
-      <dependency>
-        <groupId>org.eclipse.platform</groupId>
-        <artifactId>org.eclipse.osgi</artifactId>
-        <version>3.24.300</version>
-      </dependency>
-      <!-- the version that core.resources asks for through core.runtime (Xtext asks for a lower one). The Eclipse platform
-           jars have to come from compatible releases: a lower equinox.common next to a newer core.resources fails the
-           tests of emsl-utils with a SecurityException (signer information of org.eclipse.core.runtime) -->
-      <dependency>
-        <groupId>org.eclipse.platform</groupId>
-        <artifactId>org.eclipse.equinox.common</artifactId>
-        <version>3.21.0</version>
-      </dependency>
+      <!-- the NeoJoin BOM manages equinox.common and org.eclipse.osgi in the versions that this version asks for; raising
+           it needs a matching change there (a lower equinox.common fails the tests of emsl-utils with a
+           SecurityException) -->
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.core.resources</artifactId>
         <version>3.24.100</version>
       </dependency>
+      <!-- NeoJoin artifacts -->
       <dependency>
-        <groupId>org.jspecify</groupId>
-        <artifactId>jspecify</artifactId>
-        <version>1.0.1</version>
+        <groupId>tools.vitruv</groupId>
+        <artifactId>tools.vitruv.neojoin.common</artifactId>
+        <version>${neojoin.version}</version>
       </dependency>
       <dependency>
-        <groupId>org.junit</groupId>
-        <artifactId>junit-bom</artifactId>
-        <version>6.1.3</version>
-        <type>pom</type>
-        <scope>import</scope>
+        <groupId>tools.vitruv</groupId>
+        <artifactId>tools.vitruv.neojoin.expression-parser.model</artifactId>
+        <version>${neojoin.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>tools.vitruv</groupId>
+        <artifactId>tools.vitruv.neojoin.expression-parser.parser</artifactId>
+        <version>${neojoin.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>tools.vitruv</groupId>
+        <artifactId>tools.vitruv.neojoin.frontend.language</artifactId>
+        <version>${neojoin.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>tools.vitruv</groupId>
+        <artifactId>tools.vitruv.neojoin.model</artifactId>
+        <version>${neojoin.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
 
   <!-- Build -->
   <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>gg.jte</groupId>
+          <artifactId>jte-maven-plugin</artifactId>
+          <version>3.2.5</version>
+        </plugin>
+        <!-- p2 update sites as repositories, for p2wrappers -->
+        <plugin>
+          <groupId>org.openntf.maven</groupId>
+          <artifactId>p2-layout-resolver</artifactId>
+          <version>1.9.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
     <plugins>
       <!-- fail if a dependency is resolved to a lower version than one of the versions requested in the dependency tree -->
       <plugin>

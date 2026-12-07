@@ -46,7 +46,6 @@
     <dependency>
       <groupId>emoflon-neo</groupId>
       <artifactId>org.emoflon.neo.emsl</artifactId>
-      <version>1.0.0.202510231833</version>
     </dependency>
   </dependencies>
 </project>
