@@ -78,12 +78,12 @@
       <dependency>
         <groupId>gg.jte</groupId>
         <artifactId>jte</artifactId>
-        <version>3.2.5</version>
+        <version>3.3.0</version>
       </dependency>
       <dependency>
         <groupId>gg.jte</groupId>
         <artifactId>jte-runtime</artifactId>
-        <version>3.2.5</version>
+        <version>3.3.0</version>
       </dependency>
       <!-- the NeoJoin BOM manages equinox.common and org.eclipse.osgi in the versions that this version asks for; raising
            it needs a matching change there (a lower equinox.common fails the tests of emsl-utils with a
@@ -129,7 +129,7 @@
         <plugin>
           <groupId>gg.jte</groupId>
           <artifactId>jte-maven-plugin</artifactId>
-          <version>3.2.5</version>
+          <version>3.3.0</version>
         </plugin>
         <!-- p2 update sites as repositories, for p2wrappers -->
         <plugin>
